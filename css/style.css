@@ -82,6 +82,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline
 .frame::before { background: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(0, 0, 0, .62) 100%); }
 .frame::after { background-image: var(--grain); mix-blend-mode: overlay; opacity: .5; }
 
+#scene3d { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.hots { position: absolute; inset: 0; user-select: none; }
+.hots .hot, .hots .egg { position: absolute; }
+.hots .hot::after {
+  content: ""; position: absolute; inset: 0;
+  border: 1.5px solid var(--amber); border-radius: 4px;
+  opacity: 0; transition: opacity .15s ease;
+}
+.hots .hot:hover::after, .hots .hot:focus-visible::after { opacity: .75; }
 .hot, .egg { cursor: pointer; outline: none; }
 .ring { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: 0; transition: opacity .15s ease; }
 .hot:hover .ring, .hot:focus-visible .ring { opacity: .75; }

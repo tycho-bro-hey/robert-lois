@@ -1,4 +1,5 @@
-/* Draws the instrument board. Everything here is geometry; CV text lives in cv-data.js. */
+/* Draws the instrument board as flat SVG. This is the fallback for scene3d.js.
+   Everything here is geometry; CV text lives in cv-data.js. */
 (function () {
   var NS = "http://www.w3.org/2000/svg";
   var ENG = "#e4e1d4", INK = "#1b1917";
@@ -145,7 +146,7 @@
 
     /* ---- INDUSTRY: service gauge ---- */
     g = hot("industry", "Industry experience: plant service gauge", 48, 66, 274, 336);
-    gauge(g, 185, 200, 100, { label: "PLANT SERVICE", unit: "YEARS IN INDUSTRY", min: 0, max: 10, major: 5, value: 4.3, jit: 0.25, dur: 9 });
+    gauge(g, 185, 200, 100, { label: "PLANT SERVICE", unit: "YEARS IN INDUSTRY", min: 0, max: 10, major: 5, value: CV.board.serviceYears, jit: 0.25, dur: 9 });
     plate(g, 75, 350, 220, 34, "INDUSTRY EXPERIENCE", 14);
     close(g);
 
@@ -204,7 +205,7 @@
     g = hot("awards", "Awards and activities: annunciator panel", 970, 66, 280, 336);
     el("rect", { x: 984, y: 72, width: 252, height: 252, rx: 4, fill: "url(#g-chrome)", filter: "url(#f-shadow)" }, g);
     el("rect", { x: 990, y: 78, width: 240, height: 240, fill: "#0b0b0a" }, g);
-    var lit = { 0: "BEST|STUDENT|PAPER", 2: "INL|INNOVATION|APR 25", 5: "INL|INNOVATION|FEB 25", 7: "DISSERT.|FINALIST", 8: "MOON TREE|OUTREACH", 10: "NCL|CTF", 13: "DOE|CYBERFORCE" };
+    var lit = CV.board.annunciator;
     for (i = 0; i < 16; i++) {
       var tx = 994 + (i % 4) * 59, ty = 82 + Math.floor(i / 4) * 59, lines = (lit[i] || "SPARE").split("|"), k;
       el("rect", { x: tx, y: ty, width: 55, height: 55, rx: 2, fill: "#3a372f", stroke: "#070706", "stroke-width": 1 }, g);
@@ -284,7 +285,9 @@
     el("circle", { cx: 801, cy: 524, r: 46, fill: "#000", opacity: 0.6 }, g);
     el("circle", { id: "scram-btn", cx: 800, cy: 520, r: 44, fill: "url(#g-red)", stroke: "#3a0703", "stroke-width": 1 }, g);
     el("ellipse", { cx: 788, cy: 503, rx: 20, ry: 11, fill: "#fff", opacity: 0.22, transform: "rotate(-25 788 503)" }, g);
-    var guard = el("g", { id: "scram-guard" }, g);
+    var guard = el("g", { id: "scram-guard" }, g), btn = document.getElementById("scram-btn");
+    api.setGuard = function (open) { guard.classList.toggle("open", open); };
+    api.setBtn = function (down) { btn.classList.toggle("down", down); };
     el("rect", { x: 738, y: 452, width: 124, height: 136, rx: 10, fill: "#dfeee8", "fill-opacity": 0.13, stroke: "#c9d4ce", "stroke-width": 2, "stroke-opacity": 0.7 }, guard);
     el("path", { d: "M750 462 L790 462 L760 580 L746 580 Z", fill: "#fff", opacity: 0.1 }, guard);
     el("rect", { x: 770, y: 446, width: 60, height: 10, rx: 3, fill: "url(#g-chrome)" }, g);

@@ -1,6 +1,6 @@
 # Control Room CV
 
-An interactive CV for Robert S. Lois II, Ph.D., presented as the instrument board of a 1960s reactor control room. Each labelled instrument opens a section of the CV as a typewritten file. Plain static site, no build step.
+An interactive CV for Robert S. Lois II, Ph.D., presented as the instrument board of a 1960s reactor control room. Each labelled instrument opens a section of the CV as a typewritten file. The board is a lit 3D scene (three.js, vendored) with a flat SVG version as the fallback. Plain static site, no build step.
 
 ## Preview
 
@@ -8,7 +8,7 @@ An interactive CV for Robert S. Lois II, Ph.D., presented as the instrument boar
 python3 -m http.server -d . 8080
 ```
 
-Then open <http://localhost:8080>. Opening `index.html` directly also works.
+Then open <http://localhost:8080>. Opening `index.html` directly also works, but browsers block module scripts on `file://`, so you get the flat SVG board rather than the 3D one.
 
 ## Editing the content
 
@@ -25,19 +25,21 @@ All CV text is in `js/cv-data.js`. The files, the publication counter on the rec
 | Public address unit | Presentations | `presentations` |
 | Panel safe | Software & patents | `software` |
 
-The legends on the annunciator windows and the gauge reading are set in `js/scene.js`.
+The legends on the annunciator windows and the gauge reading are under `board` in the same file.
 
 ## Files
 
 - `index.html`: page shell, SVG gradients and filters
-- `js/scene.js`: draws the board and desk
+- `js/scene3d.js`: builds and animates the 3D board and desk
+- `js/scene.js`: the flat SVG board, used when WebGL or module scripts are unavailable
+- `js/vendor/three.module.min.js`: three.js r170 (MIT)
 - `js/main.js`: files (dialog), hotspots, lighting, clock, scram and desk behaviour
 - `js/audio.js`: synthesised sound, off by default
 - `css/style.css`: styling and animation
 
 ## Things that respond
 
-Panel lighting switch, lamp test switch, the guarded scram button (press twice), telephone, log book, coffee. The clock shows the visitor's local time. A link such as `index.html#publications` opens a file directly.
+Panel lighting switch, lamp test switch, the guarded scram button (press twice), telephone, log book, coffee. In the 3D board the camera follows the pointer, and each instrument reacts when hovered. Visitors who ask for reduced motion get a still board. The clock shows the visitor's local time. A link such as `index.html#publications` opens a file directly.
 
 ## Deploying
 

@@ -16,6 +16,13 @@ window.CV = {
     "Machine learning / AI-based control"
   ],
 
+  /* Readings and legends shown on the board itself. Annunciator windows are numbered
+     0 to 15, left to right and top to bottom; "|" starts a new line. The rest read SPARE. */
+  board: {
+    serviceYears: 4.3,
+    annunciator: { 0: "BEST|STUDENT|PAPER", 2: "INL|INNOVATION|APR 25", 5: "INL|INNOVATION|FEB 25", 7: "DISSERT.|FINALIST", 8: "MOON TREE|OUTREACH", 10: "NCL|CTF", 13: "DOE|CYBERFORCE" }
+  },
+
   /* Order here is the order of the buttons under the scene. */
   sections: [
     { id: "about", label: "About me" },

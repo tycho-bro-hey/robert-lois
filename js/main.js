@@ -1,7 +1,7 @@
 /* CV files (the dialog), instrument hotspots and the room's behaviour. */
 (function () {
   var CV = window.CV, SFX = window.SFX;
-  var panel, titleEl, bodyEl, lastFocus = null, toastTimer = null;
+  var panel, titleEl, bodyEl, api, lastFocus = null, toastTimer = null;
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -78,6 +78,7 @@
     var sec = CV.sections.filter(function (s) { return s.id === id; })[0];
     if (!sec || !render[id]) return;
     lastFocus = from || document.activeElement;
+    if (api.focus) api.focus(id);
     titleEl.textContent = sec.label;
     bodyEl.innerHTML = render[id]();
     bodyEl.scrollTop = 0;
@@ -87,7 +88,7 @@
   function activate(el, fn) {
     el.addEventListener("click", fn);
     el.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(e); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
     });
   }
   function toast(msg, ms) {
@@ -99,7 +100,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    var body = document.body, api = window.Scene.build();
+    var body = document.body;
+    /* the lit 3D board when WebGL is there, the flat SVG board otherwise */
+    api = (window.Scene3D && window.Scene3D.build()) || window.Scene.build();
     panel = $("panel"); titleEl = $("panel-title"); bodyEl = $("panel-body");
 
     /* instruments that open files */
@@ -117,7 +120,7 @@
     });
     $("panel-close").addEventListener("click", function () { panel.close(); });
     panel.addEventListener("click", function (e) { if (e.target === panel) panel.close(); });
-    panel.addEventListener("close", function () { SFX.close(); if (lastFocus && lastFocus.focus) lastFocus.focus(); });
+    panel.addEventListener("close", function () { SFX.close(); if (api.focus) api.focus(null); if (lastFocus && lastFocus.focus) lastFocus.focus(); });
     bodyEl.addEventListener("click", function (e) {
       var btn = e.target.closest && e.target.closest("[data-filter]");
       if (!btn) return;
@@ -135,8 +138,7 @@
       api.clock.m.setAttribute("transform", "rotate(" + m * 6 + ")");
       api.clock.h.setAttribute("transform", "rotate(" + h * 30 + ")");
     }
-    tick();
-    setInterval(tick, 1000);
+    if (api.clock) { tick(); setInterval(tick, 1000); }
 
     /* oscilloscope trace */
     var trace = $("crt-trace"), glow = $("crt-glow");
@@ -151,7 +153,7 @@
       glow.setAttribute("d", d);
       if (!calm) requestAnimationFrame(scope);
     }
-    scope(4200);
+    if (api.clock) scope(4200);
 
     /* panel lighting: tubes strike on arrival, flicker now and then, and can be switched off */
     var lightsOn = true;
@@ -194,25 +196,27 @@
     });
 
     /* scram: first press lifts the guard, second trips the reactor */
-    var guard = $("scram-guard"), tripped = false;
+    var guardUp = false, tripped = false;
     activate($("egg-scram"), function () {
       if (tripped) return;
-      if (!guard.classList.contains("open")) {
-        guard.classList.add("open");
+      if (!guardUp) {
+        guardUp = true;
+        api.setGuard(true);
         SFX.clunk();
         toast("GUARD RAISED.");
         return;
       }
       tripped = true;
-      $("scram-btn").classList.add("down");
+      api.setBtn(true);
       body.classList.add("scram");
       SFX.clunk();
       SFX.klaxon(6);
       toast("REACTOR TRIP. ALL RODS IN.", 5600);
       setTimeout(function () {
         body.classList.remove("scram");
-        $("scram-btn").classList.remove("down");
-        guard.classList.remove("open");
+        api.setBtn(false);
+        api.setGuard(false);
+        guardUp = false;
         api.setDays("0000");
         tripped = false;
         toast("TRIP RESET. INCIDENT COUNTER ZEROED.");
