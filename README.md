@@ -16,7 +16,7 @@ All CV text is in `js/cv-data.js`. The files, the publication counter on the rec
 
 | Instrument | Section | Key in `cv-data.js` |
 |---|---|---|
-| Operator card holder | About me | `name`, `title`, `links`, `interests` |
+| Nameplate and clock (card holder on the fallback board) | About me | `name`, `title`, `links`, `interests` |
 | Oscilloscope | Research experience | `research` |
 | Plant service gauge | Industry experience | `industry` |
 | Qualification lamps | Education | `education` |

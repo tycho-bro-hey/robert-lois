@@ -468,24 +468,55 @@ function build() {
 
   function section(id, x, y, w, h) { centers[id] = new THREE.Vector3((x + w / 2 - 800) / 100, (450 - y - h / 2) / 100, 0); }
 
-  /* ABOUT: operator card holder */
-  section("about", 668, 66, 264, 116);
-  fpr(688, 72, 224, 80);
-  add(slab(224, 80, 7, 3, M.chrome, rr(206, 62, 1)), 800, 112, 0);
-  const cardTex = canvasTex(1248, 384, function (g) {
-    g.scale(6, 6);
-    const gr = g.createLinearGradient(0, 0, 0, 64);
-    gr.addColorStop(0, "#e6dfc6"); gr.addColorStop(1, "#d2c9ab");
-    g.fillStyle = gr; g.fillRect(0, 0, 208, 64);
-    const st = g.createLinearGradient(0, 0, 208, 0);
-    st.addColorStop(0, "rgba(140,100,45,.22)"); st.addColorStop(0.12, "rgba(140,100,45,0)"); st.addColorStop(0.9, "rgba(140,100,45,0)"); st.addColorStop(1, "rgba(140,100,45,.18)");
-    g.fillStyle = st; g.fillRect(0, 0, 208, 64);
-    g.strokeStyle = "rgba(120,80,35,.16)"; g.lineWidth = 1.4; g.beginPath(); g.arc(176, 52, 17, 0, TAU); g.stroke();
-    txt(g, "SENIOR CYBERSECURITY R&D ENGINEER", 104, 21, "700 9.3px " + TYPE, "#15120e", "center", 0);
-    txt(g, "R. S. LOIS II, Ph.D.", 104, 50, "22px " + STAMP, "#15120e");
+  /* ABOUT: an engraved nameplate over the wall clock */
+  section("about", 660, 58, 280, 350);
+  fpr(662, 60, 276, 92);
+  add(slab(276, 92, 6, 3, M.chrome, rr(262, 78, 2)), 800, 106, 0);
+  const nameTex = canvasTex(262 * 5, 78 * 5, function (g) {
+    g.scale(5, 5);
+    const gr = g.createLinearGradient(0, 0, 0, 78);
+    gr.addColorStop(0, "#161614"); gr.addColorStop(1, "#0b0b0a");
+    g.fillStyle = gr; g.fillRect(0, 0, 262, 78);
+    g.strokeStyle = "rgba(240,236,220,.5)"; g.lineWidth = 0.8; g.strokeRect(5, 5, 252, 68);
+    txt(g, "R. S. LOIS II, Ph.D.", 131, 39, "600 30px " + LABEL, "#f3efdf", "center", 1.2);
+    g.fillStyle = "rgba(240,236,220,.5)"; g.fillRect(40, 47.5, 182, 0.8);
+    txt(g, "SENIOR CYBERSECURITY R&D ENGINEER", 131, 63.5, "600 12.5px " + LABEL, "#f3efdf", "center", 1.3);
   });
-  const card = add(plane(208, 64, faceMat(cardTex, { roughness: 0.8 })), 800, 112, 1.5);
-  plates.about = plate(700, 158, 200, 20, "ABOUT THE OPERATOR", 11);
+  const card = add(plane(262, 78, faceMat(nameTex, { roughness: 0.42 })), 800, 106, 1.5);
+
+  /* the wall clock, large enough to read from the door */
+  fpc(800, 270, 99);
+  const ck = add(new THREE.Group(), 800, 270, 0);
+  ck.scale.setScalar(1.45);
+  ck.add(lathe([[68, 0], [68, 8], [65, 12], [61, 12], [59, 9], [59, 1]], M.chrome));
+  const clockTex = canvasTex(768, 768, function (g) {
+    g.translate(384, 384); g.scale(384 / 59, 384 / 59);
+    const gr = g.createRadialGradient(0, -12, 0, 0, 0, 59);
+    gr.addColorStop(0, "#efe9d4"); gr.addColorStop(0.75, "#dcd5bb"); gr.addColorStop(1, "#bdb69c");
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 59, 0, TAU); g.fill();
+    age(g, 59, 4.4);
+    g.strokeStyle = INK;
+    for (let i = 0; i < 60; i++) {
+      const c1 = polar(56, i * 6), c2 = polar(i % 5 ? 53 : 50, i * 6);
+      g.lineWidth = i % 5 ? 0.6 : 1.8;
+      g.beginPath(); g.moveTo(c1[0], c1[1]); g.lineTo(c2[0], c2[1]); g.stroke();
+    }
+    for (let i = 1; i <= 12; i++) {
+      const a = i * 30 * D2R;
+      txt(g, String(i), Math.sin(a) * 41.5, -Math.cos(a) * 41.5 + 3.4, "600 9.5px " + LABEL, INK, "center", 0);
+    }
+    txt(g, "SYNCHRONOUS", 0, 22, "500 4.6px " + LABEL, "#4a463d", "center", 1.2);
+  });
+  put(disc(59, faceMat(clockTex)), 0, 0, 1.5, ck);
+  function hand(w, back, len, mat, z) {
+    const g = put(new THREE.Group(), 0, 0, z, ck);
+    put(box(w, back + len, 0.8, mat), 0, (len - back) / 2, 0, g);
+    return g;
+  }
+  const hands = { h: hand(3.4, 6, 27, M.ink, 4), m: hand(2.2, 8, 44, M.ink, 5.5), s: hand(0.9, 12, 49, M.redHand, 7) };
+  put(cylZ(3, 3.4, 5, M.bakelite, 20), 0, 0, 4, ck);
+  put(cap(59, 6, glass(), false), 0, 0, 8, ck);
+  plates.about = plate(700, 388, 200, 18, "ABOUT THE OPERATOR", 10);
 
   /* INDUSTRY: service gauge */
   section("industry", 48, 66, 274, 336);
@@ -665,36 +696,8 @@ function build() {
   plates.software = plate(1307, 350, 220, 34, "SOFTWARE & PATENTS", 14);
   const safe = { a: 0, target: 0, h: 0, ht: 0 };
 
-  /* centre bay: clock, incident counter, SCRAM, switches */
-  fpc(800, 262, 68);
-  const ck = add(new THREE.Group(), 800, 262, 0);
-  ck.add(lathe([[68, 0], [68, 8], [65, 12], [61, 12], [59, 9], [59, 1]], M.chrome));
-  const clockTex = canvasTex(512, 512, function (g) {
-    g.translate(256, 256); g.scale(256 / 59, 256 / 59);
-    const gr = g.createRadialGradient(0, -12, 0, 0, 0, 59);
-    gr.addColorStop(0, "#efe9d4"); gr.addColorStop(0.75, "#dcd5bb"); gr.addColorStop(1, "#bdb69c");
-    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 59, 0, TAU); g.fill();
-    age(g, 59, 4.4);
-    g.strokeStyle = INK;
-    for (let i = 0; i < 60; i++) {
-      const c1 = polar(55, i * 6), c2 = polar(i % 5 ? 51 : 45, i * 6);
-      g.lineWidth = i % 5 ? 0.8 : 2.4;
-      g.beginPath(); g.moveTo(c1[0], c1[1]); g.lineTo(c2[0], c2[1]); g.stroke();
-    }
-    txt(g, "SYNCHRONOUS", 0, 26, "500 7px " + LABEL, "#4a463d", "center", 1.5);
-  });
-  put(disc(59, faceMat(clockTex)), 0, 0, 1.5, ck);
-  function hand(w, back, len, mat, z) {
-    const g = put(new THREE.Group(), 0, 0, z, ck);
-    put(box(w, back + len, 0.8, mat), 0, (len - back) / 2, 0, g);
-    return g;
-  }
-  const hands = { h: hand(4.5, 6, 30, M.ink, 4), m: hand(3, 8, 44, M.ink, 5.5), s: hand(1.2, 12, 48, M.redHand, 7) };
-  put(cylZ(3.5, 4, 5, M.bakelite, 20), 0, 0, 4, ck);
-  put(cap(59, 6, glass(), false), 0, 0, 8, ck);
-
-  plate(700, 346, 200, 18, "DAYS WITHOUT INCIDENT", 10);
-  const days = counter(748, 374, "1337");
+  /* centre bay: SCRAM and switches */
+  const days = { set: function () {} };
 
   const hazTex = canvasTex(336, 336, function (g) {
     g.fillStyle = "#a8902f"; g.fillRect(0, 0, 336, 336);
@@ -1369,7 +1372,7 @@ function build() {
     return out;
   }
   root.updateWorldMatrix(true, true);
-  hot("hot", "about", "About the operator: card holder", rect(668, 66, 264, 116), true);
+  hot("hot", "about", "About the operator: nameplate and clock", rect(660, 58, 280, 350), true);
   hot("hot", "industry", "Industry experience: plant service gauge", rect(48, 66, 274, 336), true);
   hot("hot", "education", "Education: four qualification lamps", rect(48, 424, 274, 250), true);
   hot("hot", "research", "Research experience: oscilloscope", rect(350, 66, 280, 336), true);
@@ -1547,7 +1550,6 @@ function build() {
     safeDial.rotation.z = safe.a * D2R;
     safe.ht = ease(safe.ht, hover === "software" ? 0.3 : 0, 5, dt);
     safeHandle.rotation.z = ease(safeHandle.rotation.z, -safe.ht, 8, dt);
-    card.position.y = ease(card.position.y, 450 - 112 + (hover === "about" ? 9 : 0), 9, dt);
 
     /* scram guard and button */
     scramSt.guardV += (120 * ((scramSt.open ? 1 : 0) - scramSt.guard) - 13 * scramSt.guardV) * dt;
