@@ -51,11 +51,13 @@ function build() {
   const camera = new THREE.PerspectiveCamera(34.8, 16 / 9, 1, 120);
   /* where the camera rests, and the wide view of the room it starts from */
   const CAM = new THREE.Vector3(0, 1.5, 17.0), AIM = new THREE.Vector3(0, -0.32, 0);
-  const WIDE = new THREE.Vector3(0, 3.4, 33), WIDE_AIM = new THREE.Vector3(0, -1.7, 0);
+  const WIDE = new THREE.Vector3(0, 2.7, 27), WIDE_AIM = new THREE.Vector3(0, -1.2, 0);
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
   /* ---------- textures drawn on canvas; redrawn once the web fonts arrive ---------- */
   const redraws = [];
+  const FONTS = ['600 12px "Barlow Semi Condensed"', '500 12px "Barlow Semi Condensed"', '12px "Courier Prime"', '700 12px "Courier Prime"', '12px "Special Elite"'];
+  const fontsReady = !!(document.fonts && document.fonts.check) && FONTS.every(function (f) { return document.fonts.check(f); });
   function canvasTex(w, h, draw, once) {
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
@@ -470,17 +472,17 @@ function build() {
   section("about", 668, 66, 264, 116);
   fpr(688, 72, 224, 80);
   add(slab(224, 80, 7, 3, M.chrome, rr(206, 62, 1)), 800, 112, 0);
-  const cardTex = canvasTex(832, 256, function (g) {
-    g.scale(4, 4);
+  const cardTex = canvasTex(1248, 384, function (g) {
+    g.scale(6, 6);
     const gr = g.createLinearGradient(0, 0, 0, 64);
-    gr.addColorStop(0, "#ebe4cd"); gr.addColorStop(1, "#d6cdb0");
+    gr.addColorStop(0, "#e6dfc6"); gr.addColorStop(1, "#d2c9ab");
     g.fillStyle = gr; g.fillRect(0, 0, 208, 64);
     const st = g.createLinearGradient(0, 0, 208, 0);
     st.addColorStop(0, "rgba(140,100,45,.22)"); st.addColorStop(0.12, "rgba(140,100,45,0)"); st.addColorStop(0.9, "rgba(140,100,45,0)"); st.addColorStop(1, "rgba(140,100,45,.18)");
     g.fillStyle = st; g.fillRect(0, 0, 208, 64);
     g.strokeStyle = "rgba(120,80,35,.16)"; g.lineWidth = 1.4; g.beginPath(); g.arc(176, 52, 17, 0, TAU); g.stroke();
-    txt(g, "SENIOR CYBERSECURITY R&D ENGINEER", 104, 22, "9px " + TYPE, "#3a362e", "center", 0.6);
-    txt(g, "R. S. LOIS II, Ph.D.", 104, 50, "21px " + STAMP, "#211e19");
+    txt(g, "SENIOR CYBERSECURITY R&D ENGINEER", 104, 21, "700 9.3px " + TYPE, "#15120e", "center", 0);
+    txt(g, "R. S. LOIS II, Ph.D.", 104, 50, "22px " + STAMP, "#15120e");
   });
   const card = add(plane(208, 64, faceMat(cardTex, { roughness: 0.8 })), 800, 112, 1.5);
   plates.about = plate(700, 158, 200, 20, "ABOUT THE OPERATOR", 11);
@@ -1324,10 +1326,14 @@ function build() {
     hemi.intensity = 1.2; key.intensity = 260; tubeMat.emissiveIntensity = 4; fixMat.emissiveIntensity = 4;
     const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cc = new THREE.CubeCamera(0.1, 100, rt);
     cc.position.set(0, 0.6, 6.5);
+    const pm = new THREE.PMREMGenerator(renderer);
+    /* a blank stand-in of the same size, so the shaders compiled for this capture are the ones kept */
+    const blank = pm.fromScene(new THREE.Scene(), 0, 0.1, 10);
+    scene.environment = blank.texture; scene.environmentIntensity = 0;
     scene.updateMatrixWorld(true);
     cc.update(renderer, scene);
-    const pm = new THREE.PMREMGenerator(renderer);
     scene.environment = pm.fromCubemap(rt.texture).texture;
+    blank.dispose();
     pm.dispose(); rt.dispose();
     hemi.intensity = 0; key.intensity = 0; tubeMat.emissiveIntensity = 0; fixMat.emissiveIntensity = 0;
     renderer.setRenderTarget(null);
@@ -1425,7 +1431,7 @@ function build() {
   if (window.ResizeObserver) new ResizeObserver(resize).observe(frameEl); else window.addEventListener("resize", resize);
 
   if (document.fonts && document.fonts.load) {
-    Promise.all(['600 12px "Barlow Semi Condensed"', '500 12px "Barlow Semi Condensed"', '12px "Courier Prime"', '12px "Special Elite"'].map(function (f) { return document.fonts.load(f); }))
+    if (!fontsReady) Promise.all(FONTS.map(function (f) { return document.fonts.load(f); }))
       .then(function () { redraws.forEach(function (f) { f(); }); }, function () {});
   }
 
@@ -1591,7 +1597,7 @@ function build() {
     ptr.sx = ease(ptr.sx, ptr.x, 3.5, dt); ptr.sy = ease(ptr.sy, ptr.y, 3.5, dt);
     const sway = calm ? 0 : 1, target = centers[hover] || centers[focus];
     /* opening move: from the wide view of the room in to the board */
-    intro = calm ? 1 : Math.min(1, intro + dt / 4);
+    intro = calm ? 1 : Math.min(1, intro + dt / 2.6);
     const io = 1 - Math.pow(1 - intro, 3), from = v3.lerpVectors(WIDE, CAM, io);
     lean.set(0, 0, 0); if (target) lean.copy(target).sub(AIM).multiplyScalar(focus && !hover ? 0.1 : 0.045);
     leanS.x = ease(leanS.x, lean.x, 3, dt); leanS.y = ease(leanS.y, lean.y, 3, dt);

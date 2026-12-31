@@ -9,6 +9,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<!-- fetch the 3D board's scripts side by side, and its fonts before it needs to draw with them -->
+<link rel="modulepreload" href="js/vendor/three.module.min.js">
+<link rel="modulepreload" href="js/post.js">
+<link rel="modulepreload" href="js/vendor/GLTFLoader.js">
+<link rel="modulepreload" href="js/vendor/BufferGeometryUtils.js">
+<link rel="modulepreload" href="js/scene3d.js">
+<script>
+if (document.fonts && document.fonts.load) ['600 12px "Barlow Semi Condensed"', '500 12px "Barlow Semi Condensed"', '12px "Courier Prime"', '700 12px "Courier Prime"', '12px "Special Elite"'].forEach(function (f) { document.fonts.load(f); });
+</script>
 </head>
 <body class="lights-off">
 
