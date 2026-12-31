@@ -81,6 +81,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline
 .frame::before, .frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
 .frame::before { background: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(0, 0, 0, .62) 100%); }
 .frame::after { background-image: var(--grain); mix-blend-mode: overlay; opacity: .5; }
+/* the 3D board applies its own vignette and grain */
+.frame.gl::before, .frame.gl::after { display: none; }
 
 #scene3d { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .hots { position: absolute; inset: 0; user-select: none; }

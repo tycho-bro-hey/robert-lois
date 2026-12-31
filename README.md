@@ -30,7 +30,10 @@ The legends on the annunciator windows and the gauge reading are under `board` i
 ## Files
 
 - `index.html`: page shell, SVG gradients and filters
-- `js/scene3d.js`: builds and animates the 3D board and desk
+- `js/scene3d.js`: builds and animates the 3D control room: the board, side wings, benchboard, desk and room, with their wear painted in code
+- `assets/hero.glb`, `assets/hero_bake.jpg`: the telephone, cup and scram button, modelled and shaded in Blender. Rebuild them with `blender --background --python tools/build_hero.py` (Blender 5.2). Until they load, and on phones, simpler stand-ins built in code are shown
+- `js/vendor/GLTFLoader.js`, `js/vendor/BufferGeometryUtils.js`: three.js r170 model loader (MIT)
+- `js/post.js`: the film look for the 3D board (bloom, depth of field, haze, colour grade, grain)
 - `js/scene.js`: the flat SVG board, used when WebGL or module scripts are unavailable
 - `js/vendor/three.module.min.js`: three.js r170 (MIT)
 - `js/main.js`: files (dialog), hotspots, lighting, clock, scram and desk behaviour
@@ -39,7 +42,7 @@ The legends on the annunciator windows and the gauge reading are under `board` i
 
 ## Things that respond
 
-Panel lighting switch, lamp test switch, the guarded scram button (press twice), telephone, log book, coffee. In the 3D board the camera follows the pointer, and each instrument reacts when hovered. Visitors who ask for reduced motion get a still board. The clock shows the visitor's local time. A link such as `index.html#publications` opens a file directly.
+Panel lighting switch, lamp test switch, the guarded scram button (press twice), telephone, log book, coffee. The benchboard control switches also click over. In the 3D board the view opens wide on the room and moves in, the camera follows the pointer, and each instrument reacts when hovered. Phones, tablets and slow machines get a lighter version of the picture. Visitors who ask for reduced motion get a still board. The clock shows the visitor's local time. A link such as `index.html#publications` opens a file directly.
 
 ## Deploying
 

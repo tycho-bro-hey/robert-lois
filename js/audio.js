@@ -1,6 +1,6 @@
 /* Synthesised sound (Web Audio, no audio files). Off by default. */
 (function () {
-  var ctx = null, hum = null, on = false, noiseBuf = null;
+  var ctx = null, hum = null, on = false, noiseBuf = null, humTimer = 0;
   try { on = localStorage.getItem("cv-sound") === "on"; } catch (e) {}
 
   function ac() {
@@ -43,6 +43,7 @@
     src.connect(f); f.connect(g); g.connect(c.destination);
     src.start(t); src.stop(t + d + 0.02);
   }
+  /* the room: mains hum, ventilation, and now and then a relay somewhere behind the panels */
   function startHum() {
     if (!on || hum) return;
     var c = ac();
@@ -52,12 +53,30 @@
     a.frequency.value = 60; b.frequency.value = 120; b.type = "triangle";
     a.connect(g); b.connect(g); g.connect(c.destination);
     a.start(); b.start();
-    hum = [a, b];
+    var len = c.sampleRate * 3, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0), v = 0, i;
+    for (i = 0; i < len; i++) { v = v * 0.985 + (Math.random() * 2 - 1) * 0.015; d[i] = v * 6; }
+    for (i = 0; i < 2000; i++) { var k = i / 2000; d[i] = d[i] * k + d[len - 2000 + i] * (1 - k); }
+    var air = c.createBufferSource(), lp = c.createBiquadFilter(), ag = c.createGain();
+    air.buffer = buf; air.loop = true; air.loopEnd = (len - 2000) / c.sampleRate;
+    lp.type = "lowpass"; lp.frequency.value = 420;
+    ag.gain.value = 0.05;
+    air.connect(lp); lp.connect(ag); ag.connect(c.destination);
+    air.start();
+    hum = [a, b, air];
+    (function chatter() {
+      humTimer = setTimeout(function () {
+        if (!hum) return;
+        noise(0.02, 0.012 + Math.random() * 0.015, 1800 + Math.random() * 1600);
+        if (Math.random() > 0.6) noise(0.02, 0.012, 2200, 0.07 + Math.random() * 0.08);
+        chatter();
+      }, 2500 + Math.random() * 7000);
+    })();
   }
   function stopHum() {
     if (!hum) return;
     hum.forEach(function (o) { try { o.stop(); } catch (e) {} });
     hum = null;
+    clearTimeout(humTimer);
   }
 
   var sfx = {
